@@ -1,0 +1,422 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>LKPD SAS PTG - SinarMart POS</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; color: #1e293b; line-height: 1.45; }
+  h1 { font-size: 22pt; color: #064e3b; margin-bottom: 2pt; }
+  h2 { font-size: 15pt; color: #065f46; border-bottom: 2px solid #10b981; padding-bottom: 3pt; margin-top: 22pt; }
+  h3 { font-size: 12pt; color: #0f172a; margin-top: 14pt; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt 0; font-size: 10pt; }
+  th, td { border: 1px solid #94a3b8; padding: 5pt 6pt; vertical-align: top; }
+  th { background: #d1fae5; color: #064e3b; text-align: left; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 9pt; border-radius: 4pt; white-space: pre-wrap; page-break-inside: avoid; }
+  .gambar { margin: 8pt 0 14pt 0; page-break-inside: avoid; text-align: center; }
+  .gambar img { max-width: 100%; border: 1px solid #cbd5e1; }
+  .caption { font-size: 9pt; color: #475569; font-style: italic; margin-top: 3pt; }
+  .box { border: 1px solid #a7f3d0; background: #ecfdf5; padding: 8pt 10pt; margin: 8pt 0; }
+  .warn { border: 1px solid #fde68a; background: #fffbeb; padding: 8pt 10pt; margin: 8pt 0; }
+  ul, ol { margin-top: 4pt; }
+  .ttd { margin-top: 28pt; width: 100%; }
+  .ttd td { border: none; }
+  .kecil { font-size: 9pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<h1>LEMBAR KERJA PESERTA DIDIK (LKPD)</h1>
+<p><b>Sumatif Akhir Semester (SAS) Ganjil 2026â€“2027</b><br>
+Mata Pelajaran: Pemrograman Berbasis Teks dan Grafis<br>
+Proyek: Aplikasi Kasir (POS) GUI Java Swing â€” Toko Sinar Mart</p>
+
+<table>
+  <tr><th style="width:22%">Nama</th><td>____________________________</td><th style="width:18%">Kelas</th><td>XI RPL</td></tr>
+  <tr><th>Link GitHub</th><td colspan="3">https://github.com/________________/SinarMartPOS <span class="kecil">(isi setelah repositori diunggah)</span></td></tr>
+  <tr><th>Folder pengumpulan</th><td colspan="3">NamaLengkap_SAS_PTG_XIRPL</td></tr>
+</table>
+
+<div class="box">
+<b>Ringkasan hasil:</b> aplikasi desktop Java Swing berjalan, seluruh 22 unit test lulus, transaksi Bukti 1 menghasilkan
+subtotal Rp119.000, diskon Rp5.950, total Rp113.050, tunai Rp120.000, dan kembalian Rp6.950. Sinkronisasi offline-to-online
+memakai UUID idempotency key sehingga kirim ulang tidak mencatat transaksi ganda.
+</div>
+
+<h2>Persiapan â€” Penafsiran Model dan Kolaborasi</h2>
+
+<p>Model Use Case dan Activity Diagram dari mata pelajaran Pemodelan Berorientasi Obyek diterjemahkan menjadi
+paket <code>model</code> (entitas dan aturan domain), <code>service</code> (orkestrasi use case dan penyimpanan),
+serta <code>ui</code> (Java Swing). GUI tidak menyimpan logika bisnis: event handler hanya memanggil method
+<code>AplikasiKasir</code> atau objek model.</p>
+
+<table>
+  <tr><th style="width:28%">Berkas / folder</th><th>Isi</th></tr>
+  <tr><td><code>src/main/java/com/sinarmart/model</code></td><td>Barang, DetailTransaksi, Transaksi, Pembayaran, Tunai, NonTunai, Shift, Struk, AntreanKirim, LayananServer, Retur, TindakanRetur, StatusVerifikasi, StatusBayar, Pemasok, Penerimaan, DetailPenerimaan, JejakPerubahan, Laporan, Pengguna.</td></tr>
+  <tr><td><code>src/main/java/com/sinarmart/service</code></td><td>AplikasiKasir, Penyimpanan (JSON), Json, Format, DataAwal.</td></tr>
+  <tr><td><code>src/main/java/com/sinarmart/ui</code></td><td>MainFrame, LoginPanel, DashboardPanel, KasirPanel, PaymentDialog, StrukDialog, RiwayatDialog, ShiftPanel, TutupShiftDialog, BarangPanel, BarangDialog, LaporanPanel, PenerimaanPanel, PenerimaanDialog, ReturPanel, ReturDialog, PemasokPanel, JejakPanel, Theme, Ui.</td></tr>
+  <tr><td><code>src/test/java/com/sinarmart</code></td><td>TestRunner (22 unit test) dan DemoScreenshot (pembuat tangkapan layar).</td></tr>
+  <tr><td><code>data</code></td><td>Penyimpanan lokal JSON: barang, pemasok, penerimaan, transaksi, shift, server, retur, jejak perubahan, dan struk .txt.</td></tr>
+  <tr><td>Skrip</td><td><code>build.ps1</code>, <code>run.ps1</code>, <code>test.ps1</code>, <code>screenshots.ps1</code>.</td></tr>
+</table>
+
+<p class="warn"><b>Catatan repositori:</b> proyek disimpan sebagai repositori Git lokal pada folder
+<code>SinarMartPOS</code>. Repositori GitHub perlu diunggah melalui akun peserta, lalu tautan di atas dilengkapi.
+Tangkapan layar halaman GitHub dapat ditambahkan setelah unggahan.</p>
+
+<h2>Tugas 1 â€” Kelas dan Interaksi Antar Objek</h2>
+
+<h3>a. Rancangan kelas yang diimplementasikan</h3>
+<table>
+  <tr><th>Kelas</th><th>Atribut utama</th><th>Method utama</th><th>Pewarisan / hubungan</th></tr>
+  <tr><td><b>Barang</b></td><td>kode, nama, kategori, satuan, hargaBeli, hargaJual, stok, stokMinimum, aktif</td><td>cekStok, kurangiStok, tambahStok, stokMenipis, ubahHargaJual</td><td>Dipakai oleh DetailTransaksi</td></tr>
+  <tr><td><b>DetailTransaksi</b></td><td>barang, jumlah, hargaSatuan, hargaBeli</td><td>subtotal, labaKotor, getNama, getKode</td><td>Komposisi ke Barang; snapshot harga saat transaksi</td></tr>
+  <tr><td><b>Transaksi</b></td><td>nomor, idempotencyKey, waktu, kasir, shiftId, detail, lunas, pembayaran, statusKirim, strukDicetak</td><td>tambahBarang, ubahJumlah, hapusBarang, lunasi, hitungSubtotal, hitungDiskon, hitungTotal, hitungKembalian</td><td>Komposisi DetailTransaksi; memakai Pembayaran; berinteraksi dengan Barang</td></tr>
+  <tr><td><b>Pembayaran</b> (abstract)</td><td>nominal</td><td>validasi, hitungKembalian, getMetode, buat</td><td>Superclass Tunai dan NonTunai</td></tr>
+  <tr><td><b>Tunai</b></td><td>nominal</td><td>validasi, hitungKembalian</td><td>Turunan Pembayaran</td></tr>
+  <tr><td><b>NonTunai</b></td><td>metode, nominal</td><td>validasi, hitungKembalian = 0</td><td>Turunan Pembayaran (QRIS/transfer)</td></tr>
+  <tr><td><b>Shift</b></td><td>id, kasir, modalAwal, waktuBuka, waktuTutup, uangFisik, penjualanTunai, expectedCash, selisih, tertutup</td><td>buka, tutup, getExpectedCash, getSelisih</td><td>Menampung transaksi satu shift</td></tr>
+  <tr><td><b>Struk</b></td><td>transaksi</td><td>render, simpan</td><td>Dibuat dari Transaksi</td></tr>
+  <tr><td><b>AntreanKirim</b></td><td>daftar transaksi</td><td>daftarMenunggu, kirimSemua</td><td>Berkomunikasi dengan LayananServer</td></tr>
+  <tr><td><b>LayananServer</b></td><td>catatan, kunciDiterima</td><td>terima, sudahDiterima, jumlahTransaksi</td><td>Menerima Transaksi dan menyimpan idempotency key</td></tr>
+  <tr><td><b>Pemasok</b></td><td>id, nama, kontak</td><td>â€”</td><td>Dipakai Penerimaan</td></tr>
+  <tr><td><b>Penerimaan</b></td><td>id, noFaktur, pemasok, tanggal, statusBayar, jatuhTempo, detail, status, dibuatOleh, diverifikasiOleh</td><td>verifikasi, totalFaktur, totalBaik, totalRusak</td><td>Komposisi DetailPenerimaan; stok bertambah setelah disetujui pemilik</td></tr>
+  <tr><td><b>DetailPenerimaan</b></td><td>barang, jumlahFaktur, jumlahBaik, jumlahRusak, catatan</td><td>getJumlahBaik, getJumlahRusak</td><td>Komposisi ke Barang</td></tr>
+  <tr><td><b>Retur</b></td><td>nomor RTR-yyyymmdd-nnnn, nomorTransaksi, barang, jumlah, nilai, layakJual, tindakan, status, diajukanOleh, disetujuiOleh</td><td>verifikasi</td><td>Diajukan kasir; disetujui pemilik</td></tr>
+  <tr><td><b>JejakPerubahan</b></td><td>waktu, pengguna, tabel, aksi, nilaiLama, nilaiBaru, alasan</td><td>â€”</td><td>Audit trail yang dicatat AplikasiKasir</td></tr>
+</table>
+
+<h3>b. Interaksi antar objek</h3>
+<table>
+  <tr><th>Interaksi</th><th>Method pemanggil</th><th>Method yang dipanggil</th></tr>
+  <tr><td>Transaksi memeriksa dan mengurangi stok Barang</td><td><code>Transaksi.tambahBarang()</code>, <code>Transaksi.lunasi()</code></td><td><code>Barang.cekStok()</code>, <code>Barang.kurangiStok()</code></td></tr>
+  <tr><td>Pembayaran memvalidasi total Transaksi</td><td><code>Transaksi.lunasi()</code></td><td><code>Pembayaran.validasi(Transaksi)</code> â†’ <code>Tunai/NonTunai.validasi()</code></td></tr>
+  <tr><td>Struk dibuat dari Transaksi</td><td><code>new Struk(transaksi).render()</code></td><td><code>Transaksi.getDetail()</code>, <code>hitungSubtotal/Diskon/Total</code>, <code>getPembayaran()</code></td></tr>
+  <tr><td>AntreanKirim berkomunikasi dengan LayananServer</td><td><code>AntreanKirim.kirimSemua()</code></td><td><code>LayananServer.terima()</code>, <code>Transaksi.tandaiTerkirim()</code></td></tr>
+</table>
+
+<h3>c. Kode kelas Transaksi dan interaksinya dengan Barang</h3>
+<pre>public void tambahBarang(Barang barang, int jumlah) {
+    pastikanBelumLunas();
+    ...
+    int jumlahBaru = jumlahDiKeranjang + jumlah;
+    if (!barang.cekStok(jumlahBaru)) {
+        throw new IllegalArgumentException("Stok " + barang.getNama() + " tidak cukup. "
+                + "Tersedia " + barang.getStok() + " " + barang.getSatuan()
+                + ", diminta " + jumlahBaru + ".");
+    }
+    ...
+}
+
+public void lunasi(Pembayaran pembayaran, String nomorTransaksi) {
+    pastikanBelumLunas();
+    if (detail.isEmpty()) throw new IllegalStateException("Keranjang masih kosong.");
+    // Validasi seluruh stok terlebih dahulu agar tidak ada pengurangan sebagian.
+    for (DetailTransaksi d : detail) {
+        if (!d.getBarang().cekStok(d.getJumlah())) {
+            throw new IllegalArgumentException("Stok " + d.getNama() + " tidak mencukupi.");
+        }
+    }
+    pembayaran.validasi(this);
+    // Interaksi objek: Transaksi mengurangi stok Barang.
+    for (DetailTransaksi d : detail) {
+        d.getBarang().kurangiStok(d.getJumlah());
+    }
+    this.nomor = nomorTransaksi;
+    this.pembayaran = pembayaran;
+    this.lunas = true;
+}</pre>
+
+<h3>d. Kode pewarisan Pembayaran (Tunai dan NonTunai)</h3>
+<pre>public abstract class Pembayaran {
+    protected final long nominal;
+    public abstract MetodeBayar getMetode();
+    public abstract void validasi(Transaksi transaksi);
+    public abstract long hitungKembalian(Transaksi transaksi);
+}
+
+public class Tunai extends Pembayaran {
+    @Override public void validasi(Transaksi transaksi) {
+        if (nominal &lt; transaksi.hitungTotal()) {
+            throw new IllegalArgumentException("Pembayaran tunai kurang ...");
+        }
+    }
+    @Override public long hitungKembalian(Transaksi transaksi) {
+        validasi(transaksi);
+        return nominal - transaksi.hitungTotal();
+    }
+}
+
+public class NonTunai extends Pembayaran {
+    private final MetodeBayar metode;
+    @Override public void validasi(Transaksi transaksi) {
+        if (nominal &lt; transaksi.hitungTotal()) {
+            throw new IllegalArgumentException("Nominal " + metode.getLabel() + " kurang ...");
+        }
+    }
+    @Override public long hitungKembalian(Transaksi transaksi) { return 0; }
+}</pre>
+
+<h3>e. Bukti GUI hanya memanggil objek (tanpa logika bisnis)</h3>
+<pre>private void bukaPembayaran() {
+    if (app.getShiftAktif() == null) {
+        Ui.error(this, "Buka shift terlebih dahulu sebelum melakukan pembayaran.");
+        return;
+    }
+    if (app.getDraft() == null || app.getDraft().getDetail().isEmpty()) {
+        Ui.error(this, "Keranjang masih kosong.");
+        return;
+    }
+    new PaymentDialog(Ui.frameOf(this), app, transaksi -&gt; {
+        refreshData();
+        new StrukDialog(Ui.frameOf(this), app, transaksi).tampil();
+    }).tampil();
+}</pre>
+<p>Perhitungan total, diskon, validasi stok, dan validasi pembayaran seluruhnya berada di model/service.
+Handler di atas hanya memeriksa kondisi tampilan lalu memanggil objek.</p>
+
+<h3>f. Struktur project</h3>
+<div class="gambar"><img src="08-barang.png" style="width:92%"><div class="caption">Gambar 1. Salah satu layar aplikasi; struktur folder lengkap tercantum pada README.</div></div>
+
+<h2>Tugas 2 â€” Logika dan Validasi</h2>
+
+<h3>a. Perhitungan subtotal, diskon 5%, total, dan kembalian</h3>
+<table>
+  <tr><th>Kasus</th><th>Subtotal</th><th>Diskon</th><th>Total</th><th>Tunai dibayar</th><th>Kembalian</th></tr>
+  <tr><td>Transaksi Bukti 1 (Beras 1Ã—68.000, Minyak 2Ã—18.000, Teh Botol 3Ã—5.000)</td><td>119.000</td><td>5.950</td><td>113.050</td><td>120.000</td><td>6.950</td></tr>
+  <tr><td>Belanja tepat Rp100.000 (Beras, Minyak, Teh, Air, Sabun masing-masing 1)</td><td>100.000</td><td>0</td><td>100.000</td><td>100.000</td><td>0</td></tr>
+  <tr><td>Belanja Rp99.000 (Beras 1, Minyak 1, Teh 1, Air 2)</td><td>99.000</td><td>0</td><td>99.000</td><td>100.000</td><td>1.000</td></tr>
+  <tr><td>Belanja Rp150.000 (Beras 2, Mie Instan 4)</td><td>150.000</td><td>7.500</td><td>142.500</td><td>150.000</td><td>7.500</td></tr>
+</table>
+
+<div class="gambar"><img src="10-tepat-100000.png" style="width:92%"><div class="caption">Gambar 2. Belanja tepat Rp100.000 tidak mendapat diskon (diskon Rp0).</div></div>
+
+<p><b>Kode perhitungan:</b></p>
+<pre>public long hitungDiskon() {
+    long subtotal = hitungSubtotal();
+    if (subtotal &lt;= BATAS_DISKON) return 0;      // tepat 100.000 tidak diskon
+    return Math.round(subtotal * PERSEN_DISKON);
+}
+
+public long hitungTotal() {
+    return hitungSubtotal() - hitungDiskon();
+}
+
+// Tunai
+public long hitungKembalian(Transaksi transaksi) {
+    validasi(transaksi);
+    return nominal - transaksi.hitungTotal();
+}</pre>
+
+<h3>b. Penolakan sesuai aturan bisnis</h3>
+<table>
+  <tr><th>Aturan</th><th>Pesan penolakan</th><th>Bukti</th></tr>
+  <tr><td>Stok tidak cukup</td><td>â€œStok Beras 5 kg tidak cukup. Tersedia 29 karung, diminta 9999.â€</td><td>Gambar 3</td></tr>
+  <tr><td>Nominal tunai kurang</td><td>â€œKurang Rp13.050â€ pada dialog pembayaran</td><td>Gambar 4</td></tr>
+  <tr><td>Shift kedua kasir yang sama</td><td>â€œKasir Rina masih memiliki shift terbuka. Tutup shift tersebut terlebih dahulu.â€</td><td>Gambar 5</td></tr>
+  <tr><td>Transaksi lunas diubah/dihapus</td><td>â€œTransaksi TRX-20261203-0001 sudah lunas dan tidak dapat diubah atau dihapus.â€</td><td>Gambar 6</td></tr>
+</table>
+
+<div class="gambar"><img src="19-error-stok.png" style="width:68%"><div class="caption">Gambar 3. Penolakan stok tidak cukup.</div></div>
+<div class="gambar"><img src="14-pembayaran-kurang.png" style="width:58%"><div class="caption">Gambar 4. Penolakan nominal tunai kurang; selisih ditampilkan merah.</div></div>
+<div class="gambar"><img src="20-error-shift-ganda.png" style="width:68%"><div class="caption">Gambar 5. Penolakan pembukaan shift kedua.</div></div>
+<div class="gambar"><img src="21-error-transaksi-lunas.png" style="width:68%"><div class="caption">Gambar 6. Penolakan perubahan transaksi lunas.</div></div>
+
+<h3>c. Nomor transaksi otomatis berurutan (aturan 5)</h3>
+<p>Nomor dibentuk dari tanggal transaksi dan urutan empat digit: <code>TRX-yyyymmdd-nnnn</code>. Dua transaksi
+berurutan pada aplikasi menghasilkan <code>TRX-20261203-0001</code> dan <code>TRX-20261203-0002</code>.</p>
+<div class="gambar"><img src="13-riwayat-dua-transaksi.png" style="width:92%"><div class="caption">Gambar 7. Dua transaksi berurutan dengan nomor -0001 dan -0002.</div></div>
+
+<h2>Tugas 3 â€” Antarmuka Grafis</h2>
+
+<h3>a. Layar buka shift (modal awal)</h3>
+<div class="gambar"><img src="09-buka-shift.png" style="width:92%"><div class="caption">Gambar 8. Layar buka shift dengan input modal awal.</div></div>
+
+<h3>b. Layar transaksi: cari dan pilih barang</h3>
+<p>Pencarian dilakukan dengan mengetik kode/nama. Enter atau dobel-klik menambahkan barang ke keranjang.</p>
+<div class="gambar"><img src="03-kasir.png" style="width:92%"><div class="caption">Gambar 9. Layar kasir dengan pencarian, tabel barang, keranjang, dan ringkasan.</div></div>
+
+<h3>c. Ubah jumlah dan batalkan satu barang</h3>
+<p>Tombol <b>+1</b>, <b>-1</b>, dan <b>Batalkan item</b> memanggil <code>AplikasiKasir.ubahJumlah()</code> dan
+<code>hapusItem()</code>. Perubahan langsung memperbarui subtotal, diskon, dan total.</p>
+
+<h3>d. Keranjang dan ringkasan subtotal-diskon-total</h3>
+<div class="gambar"><img src="10-tepat-100000.png" style="width:92%"><div class="caption">Gambar 10. Keranjang dan ringkasan; contoh batas diskon tepat Rp100.000.</div></div>
+
+<h3>e. Layar pembayaran (metode, nominal, kembalian)</h3>
+<div class="gambar"><img src="04-pembayaran.png" style="width:58%"><div class="caption">Gambar 11. Pembayaran tunai Rp120.000 dengan kembalian Rp6.950.</div></div>
+
+<h3>f. Pratinjau struk</h3>
+<div class="gambar"><img src="05-struk.png" style="width:56%"><div class="caption">Gambar 12. Pratinjau struk transaksi Bukti 1.</div></div>
+
+<h3>g. Struk yang disimpan (.txt)</h3>
+<div class="gambar"><img src="18-struk-txt.png" style="width:72%"><div class="caption">Gambar 13. Isi berkas <code>contoh-struk.txt</code> sesuai format soal.</div></div>
+
+<h3>h. Penerimaan barang dan retur pelanggan</h3>
+<p>Penerimaan dicatat admin gudang dan baru menambah stok setelah pemilik menyetujui hasil pemeriksaan.
+Retur diajukan kasir, lalu pemilik menyetujui atau menolak; stok hanya kembali bila barang layak jual.</p>
+<div class="gambar"><img src="22-penerimaan.png" style="width:92%"><div class="caption">Gambar 26. Penerimaan FKT-20261205-001 menunggu verifikasi pemilik.</div></div>
+<div class="gambar"><img src="23-retur.png" style="width:92%"><div class="caption">Gambar 27. Retur pelanggan berstatus Menunggu dengan tindakan uang kembali.</div></div>
+<div class="gambar"><img src="24-pemasok.png" style="width:92%"><div class="caption">Gambar 28. Halaman Kelola Pemasok untuk menambah, mengubah, dan menghapus data pemasok.</div></div>
+<div class="gambar"><img src="25-jejak-perubahan.png" style="width:92%"><div class="caption">Gambar 29. Jejak Perubahan dengan pencarian dan filter tabel audit.</div></div>
+
+<h3>h. Indikator Online/Offline dan tombol simulasi putus koneksi</h3>
+<div class="gambar"><img src="06-riwayat-offline.png" style="width:92%"><div class="caption">Gambar 14. Kondisi OFFLINE, antrean 1, server 0.</div></div>
+<div class="gambar"><img src="11-respons-hilang.png" style="width:92%"><div class="caption">Gambar 15. Kondisi ONLINE; server sudah menerima tetapi status lokal masih Menunggu kirim (respons hilang).</div></div>
+
+<h3>i. Riwayat transaksi lokal (Menunggu kirim / Terkirim)</h3>
+<div class="gambar"><img src="06-riwayat-offline.png" style="width:92%"><div class="caption">Gambar 16. Status Menunggu kirim.</div></div>
+<div class="gambar"><img src="13-riwayat-dua-transaksi.png" style="width:92%"><div class="caption">Gambar 17. Status Terkirim setelah sinkronisasi.</div></div>
+
+<h3>j. Layar tutup shift (uang fisik, selisih, shift terkunci)</h3>
+<div class="gambar"><img src="15-tutup-shift.png" style="width:56%"><div class="caption">Gambar 18. Tutup shift: expected Rp313.050, fisik Rp308.050, selisih -Rp5.000.</div></div>
+<div class="gambar"><img src="16-shift-terkunci.png" style="width:56%"><div class="caption">Gambar 19. Rekap shift terkunci dan tidak dapat diubah.</div></div>
+
+<h3>k. Contoh pesan kesalahan yang jelas</h3>
+<div class="gambar"><img src="19-error-stok.png" style="width:66%"><div class="caption">Gambar 20. Pesan kesalahan stok menyebut nama barang, stok tersedia, dan jumlah diminta.</div></div>
+
+<h2>Tugas 4 â€” Koneksi Terputus dan Kirim Ulang Aman</h2>
+
+<h3>a. Saat offline</h3>
+<p>Transaksi lunas disimpan ke <code>data/transaksi.json</code>, stok langsung dikurangi, status tetap
+<code>MENUNGGU</code>, dan struk tetap dapat dibuka/dicetak satu kali.</p>
+<div class="gambar"><img src="06-riwayat-offline.png" style="width:92%"><div class="caption">Gambar 21. Transaksi offline tersimpan lokal dan masuk antrean.</div></div>
+<div class="gambar"><img src="05-struk.png" style="width:56%"><div class="caption">Gambar 22. Struk transaksi offline tetap tersedia satu kali.</div></div>
+
+<h3>b. Saat online</h3>
+<p>Antrean dikirim ke <code>LayananServer</code>; status berubah menjadi <code>TERKIRIM</code>.
+Kunci unik dibuat sekali di constructor <code>Transaksi</code>:</p>
+<pre>public Transaksi(String kasir, String shiftId) {
+    this(null, UUID.randomUUID().toString(), LocalDateTime.now(), kasir, shiftId,
+            new ArrayList&lt;&gt;(), null, StatusKirim.MENUNGGU, false);
+}</pre>
+<p>Server menyimpan kunci dan menolak kunci yang sudah ada:</p>
+<pre>public Respons terima(Transaksi transaksi) {
+    if (kunciDiterima.contains(transaksi.getIdempotencyKey())) {
+        return new Respons(false, true,
+                "Duplikat diabaikan. Kunci " + transaksi.getIdempotencyKey()
+                + " sudah pernah diterima.");
+    }
+    kunciDiterima.add(transaksi.getIdempotencyKey());
+    catatan.add(CatatanServer.dari(transaksi));
+    return new Respons(true, false, "Transaksi " + transaksi.getNomor() + " diterima server.");
+}</pre>
+<p>Pada <code>AntreanKirim</code>, respons duplikat tetap menandai transaksi lokal sebagai terkirim tanpa
+menambah catatan server:</p>
+<pre>if (respons.duplikat()) {
+    duplikat++;
+    log.add("DUPLIKAT: " + respons.pesan() + " Status lokal ditandai Terkirim.");
+    t.tandaiTerkirim();
+    continue;
+}</pre>
+
+<div class="gambar"><img src="11-respons-hilang.png" style="width:92%"><div class="caption">Gambar 23. Server sudah menerima (Diterima server: YA) tetapi klien masih Menunggu kirim.</div></div>
+<div class="gambar"><img src="12-server-satu-transaksi.png" style="width:92%"><div class="caption">Gambar 24. Setelah kirim ulang, data server tetap satu transaksi dengan kunci yang sama.</div></div>
+
+<h3>c. Pembuktian kejadian Bukti 1â€“2</h3>
+<table>
+  <tr><th style="width:5%">No</th><th>Langkah yang dilakukan</th><th>Hasil yang diharapkan</th><th>Hasil nyata</th></tr>
+  <tr><td>1</td><td>Bayar transaksi Bukti 1, lalu putuskan koneksi sebelum respons diterima (simulasi respons hilang).</td><td>Transaksi tersimpan lokal, status Menunggu kirim, server sudah menerima satu catatan.</td><td>Sesuai. Riwayat lokal tetap 1 transaksi Menunggu kirim; data server 1.</td></tr>
+  <tr><td>2</td><td>Sambungkan kembali koneksi dan jalankan kirim ulang.</td><td>Status lokal berubah Terkirim; server tidak menambah transaksi.</td><td>Sesuai. Server mengembalikan DUPLIKAT, jumlah data server tetap 1.</td></tr>
+  <tr><td>3</td><td>Periksa riwayat lokal dan data Layanan Server.</td><td>Satu transaksi di riwayat, satu catatan di server; tidak ada nomor ganda.</td><td>Sesuai. Hanya TRX-20261203-0001 dengan satu idempotency key.</td></tr>
+</table>
+
+<h2>Tugas 6 â€” Pengujian dan Dokumentasi</h2>
+
+<h3>a. Tabel hasil uji skenario</h3>
+<table>
+  <tr><th style="width:4%">No</th><th>Skenario</th><th>Hasil yang diharapkan</th><th style="width:9%">Status</th><th style="width:14%">Bukti</th></tr>
+  <tr><td>1</td><td>Transaksi Bukti 1 dengan diskon 5%</td><td>Subtotal 119.000; diskon 5.950; total 113.050; tunai 120.000; kembalian 6.950</td><td>Lulus</td><td>Gambar 11, 12, 13</td></tr>
+  <tr><td>2</td><td>Belanja tepat Rp100.000</td><td>Diskon Rp0; total Rp100.000</td><td>Lulus</td><td>Gambar 2, 10</td></tr>
+  <tr><td>3</td><td>Stok tidak cukup</td><td>Transaksi ditolak dengan pesan stok tersedia</td><td>Lulus</td><td>Gambar 3, 20</td></tr>
+  <tr><td>4</td><td>Nominal tunai kurang</td><td>Pembayaran ditolak; selisih ditampilkan</td><td>Lulus</td><td>Gambar 4</td></tr>
+  <tr><td>5</td><td>Buka shift kedua oleh kasir yang sama</td><td>Ditolak sampai shift pertama ditutup</td><td>Lulus</td><td>Gambar 5</td></tr>
+  <tr><td>6</td><td>Ubah/hapus transaksi lunas</td><td>Ditolak; transaksi terkunci</td><td>Lulus</td><td>Gambar 6</td></tr>
+  <tr><td>7</td><td>Nomor transaksi berurutan</td><td>TRX-20261203-0001 lalu -0002</td><td>Lulus</td><td>Gambar 7</td></tr>
+  <tr><td>8</td><td>Transaksi saat offline disimpan dan antre</td><td>Status Menunggu kirim; antrean bertambah</td><td>Lulus</td><td>Gambar 14, 16</td></tr>
+  <tr><td>9</td><td>Kirim ulang saat online tidak menggandakan transaksi</td><td>Status Terkirim; server tetap satu catatan</td><td>Lulus</td><td>Gambar 17, 24</td></tr>
+  <tr><td>10</td><td>Respons server hilang lalu kirim ulang</td><td>Klien Menunggu; kirim ulang menghasilkan duplikat yang diabaikan</td><td>Lulus</td><td>Gambar 15, 23, 24</td></tr>
+  <tr><td>11</td><td>Tutup shift dan selisih kas</td><td>Expected 313.050; fisik 308.050; selisih -5.000; rekap terkunci</td><td>Lulus</td><td>Gambar 18, 19</td></tr>
+  <tr><td>12</td><td>Retur maksimal 2 hari dan persetujuan pemilik</td><td>Retur hanya dapat disetujui pemilik; transaksi lama ditolak</td><td>Lulus</td><td>Gambar 27; unit test 14, 17</td></tr>
+  <tr><td>13</td><td>Penerimaan barang dari pemasok</td><td>Stok belum berubah saat menunggu; bertambah hanya setelah pemilik menyetujui barang baik</td><td>Lulus</td><td>Gambar 26; unit test 16</td></tr>
+  <tr><td>14</td><td>Jejak perubahan dan keselarasan data</td><td>Setiap aksi penting tercatat; akun dan kode barang sama dengan basis data</td><td>Lulus</td><td>Gambar 29; unit test 15, 18</td></tr>
+  <tr><td>15</td><td>Kelola pemasok</td><td>Tambah, ubah, dan hapus pemasok hanya untuk pemilik/admin gudang; ID ganda ditolak</td><td>Lulus</td><td>Gambar 28; unit test 20</td></tr>
+  <tr><td>16</td><td>Klarifikasi selisih kas</td><td>Pemilik mencatat klarifikasi shift yang sudah ditutup; kasir tidak boleh</td><td>Lulus</td><td>Unit test 21</td></tr>
+</table>
+
+<h3>b. Uji otomatis (unit test)</h3>
+<table>
+  <tr><th style="width:4%">No</th><th>Nama unit test</th><th>Yang diuji</th><th style="width:10%">Hasil</th></tr>
+  <tr><td>1</td><td>Diskon 5% untuk total di atas Rp100.000</td><td>Subtotal 119.000, diskon 5.950, total 113.050</td><td>Lulus</td></tr>
+  <tr><td>2</td><td>Tepat Rp100.000 tidak mendapat diskon</td><td>Batas diskon</td><td>Lulus</td></tr>
+  <tr><td>3</td><td>Stok tidak cukup ditolak</td><td>Validasi stok</td><td>Lulus</td></tr>
+  <tr><td>4</td><td>Pembayaran tunai kurang ditolak</td><td>Validasi nominal</td><td>Lulus</td></tr>
+  <tr><td>5</td><td>Kembalian dihitung benar</td><td>Kembalian tunai</td><td>Lulus</td></tr>
+  <tr><td>6</td><td>Idempotency key mencegah transaksi ganda</td><td>Pengiriman dua kali</td><td>Lulus</td></tr>
+  <tr><td>7</td><td>Respons server hilang lalu kirim ulang tetap satu transaksi</td><td>Kasus respons hilang</td><td>Lulus</td></tr>
+  <tr><td>8</td><td>Nomor transaksi berurutan TRX-yyyymmdd-nnnn</td><td>Format dan urutan nomor</td><td>Lulus</td></tr>
+  <tr><td>9</td><td>Shift kedua kasir yang sama ditolak</td><td>Shift tunggal</td><td>Lulus</td></tr>
+  <tr><td>10</td><td>Transaksi lunas tidak dapat diubah</td><td>Immutability</td><td>Lulus</td></tr>
+  <tr><td>11</td><td>Harga jual di bawah harga beli ditolak</td><td>Aturan harga</td><td>Lulus</td></tr>
+  <tr><td>12</td><td>Transaksi offline tersimpan lokal lalu terkirim</td><td>Offline-to-online</td><td>Lulus</td></tr>
+  <tr><td>13</td><td>Penyimpanan JSON dapat dibaca ulang</td><td>Persistensi</td><td>Lulus</td></tr>
+  <tr><td>14</td><td>Retur hanya boleh disetujui pemilik</td><td>Hak akses retur</td><td>Lulus</td></tr>
+  <tr><td>15</td><td>Akun dan kode barang selaras basis data</td><td>Akun <code>pemilik</code>/<code>rina</code>/<code>admin_gudang</code>, password <code>uji12345</code>, barang <code>B001</code>â€“<code>B005</code></td><td>Lulus</td></tr>
+  <tr><td>16</td><td>Penerimaan menunggu verifikasi dan stok baru bertambah setelah disetujui</td><td>Alur P2 dan hak verifikasi pemilik</td><td>Lulus</td></tr>
+  <tr><td>17</td><td>Retur berstatus menunggu lalu disetujui pemilik</td><td>Alur P5 dan pengembalian stok</td><td>Lulus</td></tr>
+  <tr><td>18</td><td>Jejak perubahan tercatat untuk setiap aksi penting</td><td>Audit trail dan persistensi</td><td>Lulus</td></tr>
+  <tr><td>19</td><td>Nomor retur memakai format RTR-yyyymmdd-nnnn</td><td>Format nomor retur</td><td>Lulus</td></tr>
+  <tr><td>20</td><td>Kelola pemasok hanya untuk pemilik dan admin gudang</td><td>Hak akses CRUD dan ID unik</td><td>Lulus</td></tr>
+  <tr><td>21</td><td>Klarifikasi selisih kas hanya boleh dicatat pemilik</td><td>Hak akses dan audit klarifikasi shift</td><td>Lulus</td></tr>
+  <tr><td>22</td><td>Laporan memuat total diskon dan retur</td><td>Statistik laporan sesuai transaksi</td><td>Lulus</td></tr>
+</table>
+<p>Perintah: <code>.\test.ps1</code>. Hasil: <b>LULUS: 22, GAGAL: 0</b>.</p>
+<div class="gambar"><img src="17-unit-test.png" style="width:86%"><div class="caption">Gambar 25. Tangkapan layar hasil menjalankan seluruh unit test.</div></div>
+
+<h3>c. Rekaman transaksi lunas</h3>
+<p>Link rekaman: ____________________________ <span class="kecil">(isi tautan video/rekaman layar saat transaksi Bukti 1 dan skenario offline)</span></p>
+
+<h3>d. Dokumentasi, presentasi, dan perubahan kasus</h3>
+<table>
+  <tr><th>Pernyataan</th><th style="width:10%">Ceklis</th></tr>
+  <tr><td>README memuat deskripsi aplikasi, cara menjalankan, akun demo, skenario uji, dan struktur proyek</td><td>Ya</td></tr>
+  <tr><td>Riwayat commit tahapan terlihat pada repositori Git</td><td>Ya</td></tr>
+  <tr><td>Siap mempresentasikan aplikasi dan menjelaskan bagian yang dikerjakan</td><td>Ya</td></tr>
+  <tr><td>Siap menerapkan perubahan kasus dari guru pada saat presentasi</td><td>Ya</td></tr>
+</table>
+
+<h3>e. Kesimpulan dan catatan perubahan kasus</h3>
+<p>Aplikasi kasir SinarMart POS sudah berfungsi untuk alur utama: login, buka shift, pencarian barang, keranjang,
+perubahan jumlah, pembayaran tunai/QRIS/transfer, kembalian, struk, riwayat, sinkronisasi offline-to-online,
+tutup shift, pengelolaan barang, penerimaan dari pemasok, retur pelanggan, jejak perubahan, dan laporan.
+Aturan bisnis utama diuji melalui 22 unit test dan skenario GUI.</p>
+<p>Kendala yang dihadapi antara lain penyesuaian ukuran komponen Swing agar tetap rapi pada layar 1366Ã—768,
+serta memastikan dialog kesalahan menampilkan pesan panjang tanpa terpotong. Keduanya diselesaikan dengan
+layout responsif, pembungkusan teks pada dialog, dan pengujian tangkapan layar.</p>
+<p>Perubahan kasus yang sudah disiapkan: jika aturan diskon diubah (misalnya menjadi 10% dengan batas berbeda),
+nilai <code>BATAS_DISKON</code> dan <code>PERSEN_DISKON</code> di <code>Transaksi</code> dapat diubah tanpa
+menyentuh GUI; jika metode pembayaran ditambah, cukup membuat turunan <code>Pembayaran</code> baru dan
+menambahkan pilihan pada dialog. Dampaknya terbatas pada model dan satu titik pemetaan metode.</p>
+
+<div class="box">
+<b>Batasan yang dicatat jujur:</b> <code>LayananServer</code> adalah simulasi dalam proses aplikasi, bukan backend
+jaringan nyata. Database memakai berkas JSON, bukan server basis data. Cetak struk memakai dialog printer sistem;
+jika tidak ada printer, gunakan tombol <b>Simpan .txt</b>.
+</div>
+
+<h2>Ceklis Pengumpulan di BiSmart LMS</h2>
+<table>
+  <tr><th>Pernyataan</th><th style="width:10%">Ceklis</th></tr>
+  <tr><td>Folder bernama NamaLengkap_SAS_PTG_XIRPL sudah dibuat</td><td>Belum</td></tr>
+  <tr><td>File eksekusi, source code, link GitHub, rekaman transaksi lunas, dan LKPD ada di dalam folder</td><td>Belum</td></tr>
+  <tr><td>Folder sudah dikompres menjadi .zip</td><td>Belum</td></tr>
+  <tr><td>ZIP sudah diunggah ke BiSmart LMS sebelum batas waktu</td><td>Belum</td></tr>
+</table>
+
+<table class="ttd">
+  <tr><td style="width:55%"></td><td>Tangerang Selatan, ____________ 2026<br><br><br><br>Peserta Didik<br><br><br>____________________________</td></tr>
+</table>
+
+</body>
+</html>
+

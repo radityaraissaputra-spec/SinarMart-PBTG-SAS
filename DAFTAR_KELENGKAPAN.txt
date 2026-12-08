@@ -1,0 +1,115 @@
+DAFTAR KELENGKAPAN PENGUMPULAN
+SAS PEMROGRAMAN BERBASIS TEKS DAN GRAFIS (PBTG) — SINARMART POS
+Tanggal audit: 8 Desember 2026
+Lokasi pengumpulan:
+C:\Users\Pongo\OneDrive\Documents\Perkumpulan Para SAS\SAS Pemrograman Berbasis Teks dan Grafis
+Proyek sumber: C:\Users\Pongo\SinarMartPOS (TIDAK diubah)
+
+Status yang dipakai: ADA / BELUM ADA / PERLU DIPERIKSA
+Tidak ada berkas yang dihapus. Tidak ada bukti yang dipalsukan.
+
+========================================================================
+A. STATUS SETIAP PERSYARATAN
+========================================================================
+
+1. Source code lengkap (Java)
+   STATUS: ADA
+   Lokasi: src\main\java\com\sinarmart\ (model, service, ui) — 50 file Java
+           src\test\java\com\sinarmart\ (TestRunner, DemoScreenshot) — 2 file
+   Teknologi: Java (Swing, pustaka standar JDK), tanpa Maven/Gradle,
+   tanpa koneksi internet. Entry point: com.sinarmart.App.
+
+2. Aplikasi siap jalan (executable)
+   STATUS: ADA
+   Lokasi: SinarMartPOS.jar (188.263 byte)
+   Menjalankan: lihat run.ps1 atau `java -jar SinarMartPOS.jar`.
+
+3. Data JSON pendukung
+   STATUS: ADA (DIBUAT OTOMATIS SAAT RUNTIME)
+   Lokasi folder: data\README.md
+   Kondisi sebenarnya: tidak ada file JSON yang disertakan di folder
+   koleksi. Saat aplikasi pertama dijalankan, Penyimpanan.java membuat
+   barang.json, pemasok.json, penerimaan.json, transaksi.json, shift.json,
+   server.json, retur.json, jejak.json, dan folder struk\ secara otomatis.
+   Data awal barang disemai dari DataAwal.java (B001–B005) sehingga sesuai
+   dengan LKPD dan 25 screenshot.
+   Catatan: project asli memiliki data\barang.json berisi dataset lama
+   BRG001–BRG010. File itu TIDAK disalin karena tidak sesuai dengan paket
+   koleksi (kode, harga, dan stok berbeda dari bukti LKPD/screenshot).
+
+4. LKPD yang sudah dikerjakan
+   STATUS: ADA
+   Lokasi: docs\LKPD_SinarMart_POS.docx
+            docs\LKPD_SinarMart_POS.pdf
+            docs\LKPD.html
+   Catatan: LKPD terisi disertakan apa adanya dari proyek.
+
+5. Dokumentasi dan petunjuk menjalankan
+   STATUS: ADA
+   Lokasi: README.md (fitur, akun demo, cara build/run/test, batasan)
+            run.ps1, build.ps1, test.ps1, screenshots.ps1
+   Prasyarat: JDK 17+ (diuji dengan OpenJDK 21), PowerShell (Windows).
+
+6. Screenshot bukti nyata
+   STATUS: ADA (25 gambar PNG)
+   Lokasi: docs\01-login.png s.d. docs\25-jejak-perubahan.png
+   Tambahan: docs\contoh-struk.txt (contoh struk teks)
+   Catatan: screenshot berasal dari proyek asli (DemoScreenshot), bukan
+   dibuat ulang atau dipalsukan.
+
+7. Pengujian otomatis
+   STATUS: ADA (22 unit test)
+   Perintah: powershell -File test.ps1
+   Hasil nyata (dijalankan pada salinan ini): LULUS: 22, GAGAL: 0.
+   Mencakup: diskon, stok, pembayaran, kembalian, idempotency, nomor
+   transaksi, shift ganda, transaksi lunas, harga jual < harga beli,
+   offline, baca ulang JSON, retur, keselarasan akun/barang, penerimaan,
+   jejak perubahan, kelola pemasok, klarifikasi selisih kas, laporan.
+
+8. Soal/LKPD dari guru
+   STATUS: ADA
+   Lokasi: SAS_PBTG_Pemrograman_Berbasis_Teks_dan_Grafis_Soal_TERISI.docx
+            SAS_PBTG_Pemrograman_Berbasis_Teks_dan_Grafis_Soal_TERISI.pdf
+   Catatan: berkas soal terisi sudah ada di folder pengumpulan sebelumnya
+   dan tidak dihapus.
+
+9. Laporan akhir
+   STATUS: ADA
+   Lokasi: LAPORAN_AKHIR.md (folder ini)
+
+10. Arsip ZIP
+   STATUS: ADA
+   Lokasi: C:\Users\Pongo\OneDrive\Documents\Perkumpulan Para SAS\
+           SAS Pemrograman Berbasis Teks dan Grafis.zip
+   Isi: seluruh folder koleksi dalam satu folder utama di dalam ZIP.
+   Catatan: ZIP belum diunggah ke mana pun.
+
+========================================================================
+B. RINGKASAN
+========================================================================
+ADA              : 10 dari 10 persyaratan di atas (data JSON dibuat otomatis
+                   saat runtime, bukan berkas statis).
+BELUM ADA        : tidak ada.
+PERLU DIPERIKSA  : (a) buka aplikasi di komputer penilai dengan JDK yang
+                   tersedia; (b) pastikan folder data dapat ditulis;
+                   (c) impor/preview LKPD docx/pdf.
+
+========================================================================
+C. CATATAN PENTING
+========================================================================
+- Proyek asli C:\Users\Pongo\SinarMartPOS TIDAK diubah. Semua salinan
+  berasal dari paket dist\SinarMartPOS_SAS_PTG_XIRPL yang sudah dibangun.
+- Aplikasi ini berjalan offline dengan JSON lokal; TIDAK terhubung ke
+  MySQL dan TIDAK melakukan sinkronisasi langsung dengan aplikasi web.
+- Folder build\ pada salinan dihasilkan oleh test.ps1 saat verifikasi
+  (artefak uji), bukan bagian source.
+- ZIP dibuat dari folder koleksi apa adanya (tanpa mengubah source, JAR,
+  LKPD, atau screenshot).
+- Tidak ada kredensial yang ditampilkan.
+
+========================================================================
+D. LANGKAH YANG MASIH HARUS DILAKUKAN SEBELUM UPLOAD
+========================================================================
+1. Uji buka aplikasi (java -jar SinarMartPOS.jar) di komputer penilai.
+2. Pastikan JDK tersedia dan folder data dapat ditulis.
+3. Unggah ZIP ke LMS setelah mendapat persetujuan pemilik proyek.
